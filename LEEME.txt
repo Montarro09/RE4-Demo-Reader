@@ -1,0 +1,153 @@
+Lector de menus hablado para RE4 Remake, version 1 de prueba
+Preparado el 23 de diciembre de 2026 con los volcados reales de Enrique.
+Todavia no probado en la demo: esta es la primera prueba con voz.
+
+Que hace
+Al moverte por los menus, anuncia la pantalla y la opcion seleccionada
+con la voz de Windows: seleccion de idioma, titulo, menu principal,
+menu de historia, opciones (el encabezado de cada ajuste) y dialogos.
+Lee el texto interno del juego en vivo; no usa listas hechas a mano,
+salvo unas pocas etiquetas para claves internas conocidas.
+Todavia no dice el valor de cada opcion: eso viene en la siguiente
+version, cuando encontremos donde viven los valores.
+
+Instalacion
+1. Copia la carpeta reframework de este paquete en la carpeta de la
+   demo, mezclandola con la que ya tienes. El script debe quedar en
+   reframework/autorun/re4_menu_reader.lua
+   Puedes dejar tambien el script de volcado; conviven sin problema.
+2. Copia re4_voice.py e iniciar_voz.bat en la carpeta de la demo,
+   junto al ejecutable. No dentro de reframework.
+3. Antes de abrir la demo, haz doble clic en iniciar_voz.bat. Se abre
+   una ventana que dice que espera anuncios. Dejala abierta.
+4. Abre la demo. Al cargar, deberias escuchar: Lector de menus listo.
+5. Muevete por el menu principal y por opciones. Cada cambio de
+   opcion deberia anunciarse una vez.
+
+Si no se escucha nada
+- Revisa que la ventana de iniciar_voz.bat siga abierta y que al
+  moverte escriba lineas Dice: con el texto. Si escribe pero no suena,
+  es la voz de Windows: revisa el volumen y que haya una voz en
+  espanol instalada en Configuracion, Hora e idioma, Voz.
+- Si no escribe nada al moverte, el script no esta cargando: revisa
+  que re4_menu_reader.lua este en reframework/autorun y que
+  dinput8.dll siga junto al ejecutable. En el menu de REFramework,
+  con Insert, debe aparecer RE4 Lector de Menus v1.
+- La voz es la de Windows, no la de NVDA. En una version posterior se
+  puede conectar con NVDA mediante Tolk si esta prueba funciona.
+
+Que contarme despues de probarlo
+- Si dijo Lector de menus listo al abrir.
+- Si anuncia HISTORIA, Opciones, SALIR al moverte en el menu principal.
+- Si en opciones anuncia el nombre de cada ajuste al bajar.
+- Cualquier anuncio raro, repetido o que falte.
+
+Version 1.1, 23 de diciembre de 2026, tras la primera prueba de Enrique
+La version 1 si leia los menus. Cambios: acentos correctos en los
+anuncios, el nombre de la pantalla solo se dice al cambiar de pantalla
+y no en cada movimiento, cualquier ventana con opcion seleccionada se
+anuncia aunque no este en la lista conocida (para los dialogos de
+ajustes que la v1 no leia), y en opciones se intenta agregar el valor
+visible junto al nombre del ajuste. Reemplaza solo el archivo
+re4_menu_reader.lua en reframework/autorun.
+
+Version 1.2, 23 de diciembre de 2026, tras probar la 1.1
+Acentos y nombre de ventana quedaron bien. Enrique reporto que el
+dialogo Si/No de accesibilidad y el de salir no se leian, y que las
+otras pestanas de opciones no leian nada. Cambios: los dialogos
+tienen prioridad sobre la pantalla de fondo, se anuncia pregunta mas
+opcion seleccionada, las plantillas japonesas de si/no se traducen, y
+si una pestana no expone encabezado se anuncia el primer texto
+visible como respaldo. Si aun asi alguna pestana o dialogo no lee,
+volcar esa pantalla con F9 usando el script de volcado version 2.
+
+Version 1.3, 23 de diciembre de 2026, con los volcados nuevos de Enrique
+Los volcados mostraron la causa: en los dialogos Si/No el unico texto
+en el arbol es la plantilla japonesa del Si, y el No no tiene texto;
+la opcion real es el indice de la lista sl_btn (0 Si, 1 No). Ahora el
+lector usa ese indice. Tambien el indice de opciones se toma de
+sl_option1 y no de listas auxiliares, se quito el valor adivinado que
+recogia textos ajenos, y al cerrar una pantalla se olvida su firma
+para volver a anunciarla al regresar, sin perder el foco de dialogos.
+Las pestanas de ajustes si exponen encabezado en los volcados
+(Camara, Graficos, Idioma, Accesibilidad, Servidor).
+
+Version 1.4: las guias de botones ya no se anuncian como Ventana.
+El nombre y valor completos de cada ajuste aun no estan en el arbol de
+controles: solo el encabezado de detalle. Se necesita un volcado
+version 3 en una pestana de ajustes para seguir los controladores
+internos de opciones.
+
+Version 1.5: en opciones anuncia la pestana al cambiar (Controles,
+Camara, Pantalla, Graficos, Idioma, Sonido, Accesibilidad, Servidor)
+leyendo el indice de pestana del controlador interno, y luego solo el
+encabezado de cada ajuste al moverte. El valor de cada ajuste sigue
+pendiente de localizar en los controladores internos.
+
+Version 1.6: la pantalla de titulo anuncia Resident Evil 4, Chainsaw
+Demo, pulsa una tecla para iniciar el juego.
+
+Version 1.7: la pestana de opciones se lee tambien de la lista de
+pestanas del arbol (sl_tab), no solo del controlador interno, para
+que no se pierda el anuncio de pestana al cambiar con Q y E.
+
+Version 1.8: titulo corregido, Enter o Espacio en teclado y A o X si
+se detecta mando conectado. Valores de ajustes: se lee el elemento
+actual de la lista interna del submenu; en deslizadores anuncia el
+porcentaje y en interruptores el texto del valor seleccionado.
+
+Version 2.0: el valor forma parte de la firma de anuncio, para que al
+cambiar un valor se anuncie aunque el encabezado no cambie. La
+secuencia de anuncios arranca con la hora, para que el programa de voz
+no ignore anuncios repetidos entre sesiones.
+
+Version 2.2: opciones leidas como lo hace el mod RE4 Access de
+Mmaslo1 (github.com/Mmaslo1/RE4-Access): cursor real con
+getSelectedIndex, fila de CurrMenuList, nombre resuelto desde
+CaptionMsgID y valor desde MessageIDs con via.gui.message. Las claves
+<REF> y los MessageId tambien se resuelven contra la tabla del juego.
+
+Version 2.6: en la demo getSelectedIndex lanza excepcion, confirmado
+por diagnostico de Enrique. Se usa el indice de sl_option1 y la fila
+se saca del arreglo _items de CurrMenuList.
+
+Version 2.7: el valor se agregaba al anuncio antes de leerse; ahora se
+agrega despues de leerlo. Confirmado por diagnostico: Reverberacion
+valor 1 sin error.
+
+Version 2.8: deslizadores en porcentaje; interruptores buscan el
+texto del valor en los campos Messages y MessageIDs de la fila, y ya
+no se anuncia el numero crudo de respaldo.
+
+Version 3.1: la fila se saca con get_Item de la lista, como en RE4
+Access, porque el arreglo _items trae huecos en la demo.
+
+Version 3.4: si la fila interna no sale, el valor se busca en los
+textos del elemento seleccionado de la lista visual de opciones.
+
+Version 3.6: el valor se busca emparejando el nombre del ajuste en
+los textos visibles y tomando el texto siguiente, para no anunciar
+valores de ajustes vecinos.
+
+Version 3.7: emparejamiento flexible de nombre de ajuste, porque el
+encabezado de detalle y el nombre de fila no siempre coinciden exacto.
+
+Version 3.8: los textos de valor del interruptor vienen como objetos
+System.String; se convierten con ToString.
+
+Version 3.9: no anuncia idiomas como valor de otros ajustes y antepone
+el encabezado de seccion en filas Normal/Al apuntar/Vista en detalle.
+
+Version 4.0: emparejamiento visual solo con nombre exacto, para no
+anunciar valores de filas vecinas o de otras pantallas.
+
+Version 4.1: no anuncia Si/No como valor de ajustes que no son de
+si/no, porque la lista visual trae No de relleno en filas vecinas.
+
+Version 4.2: se quita el emparejamiento visual de valores, que
+revolvia valores de filas vecinas. El valor viene solo de la fila
+interna del ajuste.
+
+Version 4.3: anuncia solo cuando la pantalla lleva dos lecturas
+iguales seguidas, para no decir valores revueltos al cambiar de
+ventana, y agrega el texto explicativo de la derecha al final.
